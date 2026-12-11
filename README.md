@@ -60,12 +60,12 @@ Use Ubuntu 24.04, Docker Engine and Compose plugin, an encrypted 50 GiB gp3 root
 
 With 12 assigned projects of 900, random global results would contain `12/900 = 1.33%` permitted chunks. A global top 20 would average **0.27** permitted chunks; top 200 would average **2.67**. The reference case measures better P1/P2 results because engineers often mention their own projects. Post-filtering still starves the LLM of context on generic questions.
 
-| Strategy | Reference recall | Reference p95 | 900-project operations | Staff reassignment |
-|---|---:|---:|---|---|
-| P1 global 20, post-filter | 61% | 140 ms | One index, weak recall | Live RBAC changes apply immediately |
-| P2 global 200, post-filter | 83% | 310 ms | One index, more work/query | Live RBAC changes apply immediately |
-| P3 filtered Qdrant search | 92% | 180 ms | One index, project payload index | Live RBAC changes apply immediately |
-| P4 per-project search | 93% | 420 ms | Per-project query/index overhead | Reassignment changes fan-out |
+| Strategy | Reference recall | Permitted / 5 | Reference p95 | 900-project operations | Staff reassignment |
+|---|---:|---:|---:|---|---|
+| P1 global 20, post-filter | 61% | 2.1 | 140 ms | One index, weak recall | Live RBAC changes apply immediately |
+| P2 global 200, post-filter | 83% | 4.6 | 310 ms | One index, more work/query | Live RBAC changes apply immediately |
+| P3 filtered Qdrant search | 92% | 5.0 | 180 ms | One index, project payload index | Live RBAC changes apply immediately |
+| P4 per-project search | 93% | 5.0 | 420 ms | Per-project query/index overhead | Reassignment changes fan-out |
 
 The table above reports the **case study's supplied results**. `evaluation/benchmark.py` measures this implementation's synthetic 9,000-chunk dataset and writes its separate results to `data/benchmark_results.json`. It runs retrieval only and makes zero Groq calls. Its permission sets include each question's target project plus 11 deterministic other projects, so each expected needle is authorized. It reports Recall@5, permitted chunks out of five, and p50/p95 latencies for all 12 combinations. The two datasets and hardware are different, so matching the case study percentages is not expected.
 

@@ -27,7 +27,7 @@ def needle():
 
 
 def query(user, text):
-    response = client.post("/query", json={"query": text, "strategy": "P3", "technique": "dense"},
+    response = client.post("/query", json={"query": text, "strategy": "P3", "technique": "hybrid"},
                            headers={"X-User-Id": user})
     assert response.status_code == 200, response.text
     return response.json()
@@ -50,7 +50,7 @@ def test_immediate_revocation(needle):
     admin("/admin/grant", "eng_02")
     try:
         before = query("eng_02", needle)
-        assert any(c["project_id"] == "PRJ-001" for c in before["chunks"])
+        assert any(c["chunk_id"] == "NEEDLE-001" for c in before["chunks"])
         admin("/admin/revoke", "eng_02")
         after = query("eng_02", needle)
         assert after["chunks"] == []
