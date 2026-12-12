@@ -71,7 +71,7 @@ The table above reports the **case study's supplied results**. `evaluation/bench
 
 ## Secondary leakage controls
 
-- **Shared answer cache:** A hit is served only when every cached cited project and cached chunk project remains in the caller's current Postgres assignments.
+- **Shared answer cache:** The key includes the normalized question, retrieval configuration, and effective search projects. A question naming `PRJ-001` searches only that authorized project, so two engineers assigned to it can reuse the same answer. A hit is served only when every cached cited project and returned chunk project is within the current search scope. Generic questions use the engineer's full live project set as their cache scope.
 - **Conversation memory:** No cross-request memory is persisted; the LLM receives only the current authorized chunks.
 - **Generated summaries and citation titles:** No separate unfiltered summary index exists; each citation uses validated `project_id` and `chunk_id` from returned authorized payloads.
 - **Application-only filtering:** P3/P4 place `project_id IN allowed_projects` inside Qdrant. All strategies run a final project assertion before returning chunks.

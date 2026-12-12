@@ -75,3 +75,6 @@ def test_cache_isolation(needle):
     second = query("eng_02", needle)
     assert second["cache_hit"] is False
     assert all(c["project_id"] != "PRJ-001" for c in second["chunks"])
+    shared = query("eng_19", needle)
+    assert shared["cache_hit"] is True
+    assert shared["chunks"] == first["chunks"]

@@ -45,12 +45,15 @@ def _query(query, strategy, technique, user_id, projects):
     if not projects or not explicit_projects.issubset(set(projects)):
         chunks, answer, cache_hit = [], NO_INFO, False
     else:
-        cached = get_answer(query, strategy, technique, projects)
+        # A named project narrows both retrieval and the cache scope. Engineers
+        # sharing that project then see the same authorized context and cache entry.
+        search_projects = sorted(explicit_projects) if explicit_projects else projects
+        cached = get_answer(query, strategy, technique, search_projects)
         if cached is not None:
             chunks, answer, cache_hit = cached["chunks"], cached["answer"], True
         else:
             try:
-                chunks = retrieve(query, projects, strategy, technique)
+                chunks = retrieve(query, search_projects, strategy, technique)
                 answer = synthesize(query, chunks)
             except Exception as exc:
                 logging.exception("RAG query failed")
@@ -62,7 +65,7 @@ def _query(query, strategy, technique, user_id, projects):
             if answer != NO_INFO and (not cited or not cited.issubset(valid_citations)):
                 answer = NO_INFO
             cache_hit = False
-            put_answer(query, strategy, technique, answer, chunks)
+            put_answer(query, strategy, technique, search_projects, answer, chunks)
     latency = (time.perf_counter() - start) * 1000
     audit(user_id, strategy, technique, projects, chunks, cache_hit, latency)
     return {"answer": answer, "chunks": chunks, "cache_hit": cache_hit,
