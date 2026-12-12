@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and set `GROQ_API_KEY`, `POSTGRES_PASSWORD`, `QDRA
 ```bash
 docker compose up -d --build
 docker compose run --rm api python -m pipeline.seed_all --total-chunks 9000 --num-projects 900 --recreate
-docker compose run --rm api pytest -q evaluation/test_security.py
+docker compose run --rm api python -m pytest -q evaluation/test_security.py
 docker compose run --rm api python -m evaluation.benchmark
 docker compose ps
 ```
