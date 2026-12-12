@@ -1,10 +1,13 @@
 """Live integration checks against seeded Postgres, Redis and Qdrant."""
 import json
+import uuid
 from pathlib import Path
 
 import pytest
+import redis
 from fastapi.testclient import TestClient
 
+import backend.cache as answer_cache
 import backend.main as main
 
 client = TestClient(main.app)
@@ -13,12 +16,25 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 
 @pytest.fixture(autouse=True)
 def deterministic_synthesis(monkeypatch):
+    original_key = answer_cache.cache_key
+    prefix = f"security-test:{uuid.uuid4().hex}:"
+    keys = set()
+
+    def isolated_key(*args):
+        key = prefix + original_key(*args)
+        keys.add(key)
+        return key
+
+    monkeypatch.setattr(answer_cache, "cache_key", isolated_key)
     def answer(_query, chunks):
         if not chunks:
             return main.NO_INFO
         c = chunks[0]
         return f"Authorized source [{c['project_id']} | {c['chunk_id']}]"
     monkeypatch.setattr(main, "synthesize", answer)
+    yield
+    if keys:
+        redis.from_url(main.settings().redis_url, socket_timeout=2).delete(*keys)
 
 
 @pytest.fixture
